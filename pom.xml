@@ -12,7 +12,6 @@
         <pictures/>
         <measure/>
         <quarkus.version>4.0.1</quarkus.version>
-        <jinfer.version>0.4.1</jinfer.version>
         <tornadovm.version>8.3.1-jdk22plus</tornadovm.version>
     </properties>
 
@@ -41,12 +40,6 @@
             <groupId>io.github.beehive-lab</groupId>
             <artifactId>tornado-api</artifactId>
             <version>${tornadovm.version}</version>
-        </dependency>
-        <!-- the narrator, on the CPU -->
-        <dependency>
-            <groupId>com.qxotic</groupId>
-            <artifactId>jinfer-kokoro</artifactId>
-            <version>${jinfer.version}</version>
         </dependency>
         <dependency>
             <groupId>togo</groupId>

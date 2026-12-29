@@ -8,7 +8,7 @@ You need a browser with WebGPU, such as a current Chrome.
 
 ## What is different
 
-- The narrator does not speak. You can read what he says.
+- The narrator speaks with a voice of your own computer, not with the one of the original. If there is no English voice, you can read what he says.
 - "Find a program" compares the GPU with one core of the CPU and plain Java. The original also uses all cores, and the Vector API.
 - The page does not say how busy the GPU and the CPU are, because a browser does not tell.
 
