@@ -1,0 +1,27 @@
+# Baby1948 in the browser
+
+[Baby1948](https://github.com/kotselidis/baby1948) shows the Manchester Baby of 1948, the first computer that ran a program from its own memory, and then a million of them. This version runs in the browser alone: the TornadoVM kernels run on your graphics card through WebGPU, and the rest of the Java runs as JavaScript.
+
+**Open it: https://kotselidis.github.io/baby1948-web/**
+
+You need a browser with WebGPU, such as a current Chrome.
+
+## What is different
+
+- The narrator does not speak. You can read what he says.
+- "Find a program" compares the GPU with one core of the CPU and plain Java. The original also uses all cores, and the Vector API.
+- The page does not say how busy the GPU and the CPU are, because a browser does not tell.
+
+## Build it
+
+With JDK 25:
+
+```bash
+./mvnw package
+```
+
+The site is then in `target/site`. Serve it from localhost or with `https`. TornadoVM is needed only if a kernel changes. The project was converted with [demo-to-go](https://github.com/kotselidis/demo-to-go).
+
+## Photos
+
+The photos show the replica in the Science and Industry Museum in Manchester, made darker: the round screen is [SSEM Manchester museum close up](https://commons.wikimedia.org/wiki/File:SSEM_Manchester_museum_close_up.jpg) by Parrot of Doom, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), and all of it is [Manchester baby head on](https://commons.wikimedia.org/wiki/File:Manchester_baby_head_on.JPG) by Geni, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), made smaller.
