@@ -184,6 +184,16 @@ async function findVoice() {
 }
 speech?.getVoices()
 addEventListener('pagehide', () => speech?.cancel())
+// A silent line to the loudspeaker stays open. Without it, wireless headphones fall asleep between two sentences, and miss the next one.
+let air
+function speaker() {
+  if (!air) {
+    air = new AudioContext()
+    const silence = new ConstantSourceNode(air, { offset: 0 }); silence.connect(air.destination); silence.start()
+  }
+  return air.resume()
+}
+addEventListener('pointerdown', () => { if (pressed('voice')) speaker() })
 const wait = seconds => new Promise(r => setTimeout(r, Math.max(0, seconds * 1000)))
 const pressed = id => $(id).getAttribute('aria-pressed') === 'true'
 let telling = 0
@@ -226,7 +236,7 @@ async function say(text, where = null) {
     $('voicing').textContent = e.name === 'NotAllowedError' ? 'Your browser blocked the voice. Press Listen.' : 'This browser has no English voice of its own. You can read along.'
   } finally { clearTimeout(slow); if (mine === telling) talking = false }
 }
-$('voice').onclick = () => { const on = !pressed('voice'); $('voice').setAttribute('aria-pressed', on); put($('voice'), on ? 'Voice on' : 'Voice off'); if (!on) hush(); else if (document.body.classList.contains('mirror')) mirror(true); else if (LESSON()) say(LESSON().text, $('lesson')) }
+$('voice').onclick = () => { const on = !pressed('voice'); $('voice').setAttribute('aria-pressed', on); put($('voice'), on ? 'Voice on' : 'Voice off'); if (on) speaker(); else air?.suspend(); if (!on) hush(); else if (document.body.classList.contains('mirror')) mirror(true); else if (LESSON()) say(LESSON().text, $('lesson')) }
 
 // ---- the tutorial
 let lessons = [], at = -1, solved = false, about = ''
