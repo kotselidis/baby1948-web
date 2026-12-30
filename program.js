@@ -167,7 +167,7 @@ function program(on) {
 $('program').onclick = () => { if (programming) { teach(-1); program(false); $('speed').value = '1'; if (now.stopped) restart() } else program(true) }
 
 // ---- the narrator
-// The browser speaks, with a voice of this computer. Voices that send the text to a server are not used.
+// What is always the same was recorded with the voice of the original. Everything else the browser speaks, with a voice of this computer. Voices that send the text to a server are not used.
 const speech = window.speechSynthesis
 let saying = null
 const MEN = /Daniel|Arthur|Oliver|George|Ryan|Thomas/
@@ -196,7 +196,29 @@ function speaker() {
 addEventListener('pointerdown', () => { if (pressed('voice')) speaker() })
 const wait = seconds => new Promise(r => setTimeout(r, Math.max(0, seconds * 1000)))
 const pressed = id => $(id).getAttribute('aria-pressed') === 'true'
-let telling = 0
+let telling = 0, playing = null
+const recorded = fetch('voice/voice.json').then(r => r.ok ? r.json() : {}).catch(() => ({})), pieces = new Map()
+/** The recording of a sentence. */
+function piece(file) {
+  if (!pieces.has(file)) {
+    const sound = fetch(`voice/${file}`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer() }).then(b => air.decodeAudioData(b))
+    sound.catch(() => pieces.delete(file))
+    pieces.set(file, sound)
+  }
+  return pieces.get(file)
+}
+/** Plays a recording. @param begins when one can hear it */
+async function play(buffer, begins) {
+  const mine = telling
+  if (air.state !== 'running') await Promise.race([speaker(), wait(1)])
+  if (mine !== telling) return
+  if (air.state !== 'running') throw new DOMException('', 'NotAllowedError')
+  await new Promise(done => {
+    playing = new AudioBufferSourceNode(air, { buffer })
+    playing.connect(air.destination); playing.onended = done; playing.start()
+    setTimeout(begins, 1000 * (air.outputLatency || 0))
+  })
+}
 /** Says one sentence. @param begins when one can hear it */
 const speak = (text, man, begins) => new Promise((done, fail) => {
   const u = saying = new SpeechSynthesisUtterance(text.replace(/-(?=\d)/g, 'minus '))
@@ -208,7 +230,7 @@ const speak = (text, man, begins) => new Promise((done, fail) => {
   speech.speak(u)
 })
 const sentences = text => text.replaceAll('−', '-').split(/(?<=[.!?]) +/)
-function hush() { telling++; talking = false; saying = null; speech?.cancel(); put($('listen'), 'Listen'); $('voicing').textContent = ''; follow(null) }
+function hush() { telling++; talking = false; saying = null; speech?.cancel(); playing?.stop(); playing = null; put($('listen'), 'Listen'); $('voicing').textContent = ''; follow(null) }
 /** Lights up the sentence that is being said, and shows the frames that belong to it. @param n null when nobody speaks */
 function follow(where, n) {
   document.querySelectorAll('.said').forEach(s => s.classList.remove('said'))
@@ -223,10 +245,22 @@ async function say(text, where = null) {
   put($('listen'), 'Quiet')
   const slow = setTimeout(() => { if (mine === telling) $('voicing').textContent = 'The narrator is getting ready' }, 700)
   try {
-    const all = sentences(text), man = await findVoice()
+    const all = sentences(text), files = await recorded, known = all.every(s => files[s])
+    if (mine !== telling) return
+    if (known) speaker().catch(() => {})
+    let man
     for (let n = 0; n < all.length; n++) {
       if (mine !== telling) return
-      await speak(all[n], man, () => { if (mine === telling) { $('voicing').textContent = ''; follow(where, n) } })
+      const begins = () => { if (mine === telling) { $('voicing').textContent = ''; follow(where, n) } }
+      if (known && all[n + 1]) piece(files[all[n + 1]]).catch(() => {}) // so that it is ready
+      const sound = known && await piece(files[all[n]]).catch(() => null)
+      if (mine !== telling) return
+      if (sound) await play(sound, begins)
+      else {
+        man ??= await findVoice()
+        if (mine !== telling) return
+        await speak(all[n], man, begins)
+      }
     }
     if (mine !== telling) return
     put($('listen'), 'Listen'); follow(null)
