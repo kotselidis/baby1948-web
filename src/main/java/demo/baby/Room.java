@@ -5,6 +5,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.Map;
+import java.util.function.Consumer;
 import java.util.concurrent.locks.ReentrantLock;
 
 /** Where the million Babies stand. It keeps their time and makes the pictures for the page. */
@@ -34,6 +35,14 @@ public class Room {
     private volatile byte[] camera, seen;
     private volatile int[] next; // a program for the machine that people look at
 
+    // the story
+    private static final double SPEND = 8; // ms of each picture for the machines that tell it
+    private Teller teller;
+    private volatile Object listener; // who hears the story, or null
+    private volatile Thread tale;
+    private Crowd.Job job; // waits until there is time for it
+    private double ready; // instructions that the machines may still do
+
     void open() {
         Thread.ofPlatform().daemon().name("babies").start(() -> {
             gpu.lock();
@@ -42,14 +51,7 @@ public class Room {
                     return;
                 }
                 var all = new Machines();
-                all.orders.set(Wall.SHOWS, Wall.ITSELF);
-                all.orders.set(Wall.PAUSE, 0);
-                for (int n = 0; n < 50 && !closed; n++) { // they began long before the page was opened, so each is somewhere else
-                    all.run(1000);
-                }
-                all.orders.set(Wall.AGAIN, Machines.HERO);
-                all.orders.set(Wall.WITH, Machines.FAMOUS);
-                all.run(0);
+                warm(all);
                 machines = all;
             } catch (Throwable e) { // without a GPU there is nothing to see, so the page says why
                 trouble = "The GPU does not start: " + e.getMessage();
@@ -92,10 +94,13 @@ public class Room {
                 seen = fresh;
                 machines.show(fresh);
             }
-            machines.orders.set(Wall.PAUSE, 24);
-            machines.orders.set(Wall.SHOWS, look.camera && fresh != null ? Wall.PICTURE : Wall.ITSELF);
+            boolean story = listener != null;
+            machines.orders.set(Wall.PAUSE, story ? Integer.MAX_VALUE : 24);
+            machines.orders.set(Wall.SHOWS, story ? Wall.NOTHING : look.camera && fresh != null ? Wall.PICTURE : Wall.ITSELF);
             var program = look.program != null && look.program.length == Wall.LINES ? look.program : next;
-            if (program != null) {
+            if (story) {
+                steps = 0; // they only run when there is something to calculate
+            } else if (program != null) {
                 next = null;
                 for (int n = 0; n < Wall.LINES; n++) {
                     machines.own.set(n, program[n]);
@@ -107,14 +112,20 @@ public class Room {
                 machines.orders.set(Wall.WITH, Math.min(look.again, 1 << 20));
             }
             long begin = System.nanoTime();
-            if (begin - wanted < 3_000_000_000L && begin - measured > 4_000_000_000L) { // it takes a little time, so only now and then, and only while somebody looks
+            boolean measure = begin - wanted < 3_000_000_000L && begin - measured > 4_000_000_000L; // it takes a little time, so only now and then, and only while somebody looks
+            double telling = story ? calculate(begin, passed * look.speed / Baby.SECONDS, look.speed > 1000, measure) : 0;
+            if (measure) {
                 measured = begin;
-                kernels = Meter.read(machines.measured(steps));
+                var times = new java.util.HashMap<>(Meter.read(machines.measured(steps)));
+                if (story) {
+                    times.put("story", telling);
+                }
+                kernels = times;
             } else {
                 machines.run(steps);
             }
             double ms = (System.nanoTime() - begin) / 1e6;
-            if (ms > PATIENCE || due >= 1) { // too slow, or there was more to do
+            if (!story && (ms > PATIENCE || due >= 1)) { // too slow, or there was more to do
                 most = Math.clamp(most * (ms > PATIENCE ? 0.93 : 1.03), 30, 4000);
             }
 
@@ -128,6 +139,111 @@ public class Room {
         } finally {
             gpu.unlock();
         }
+    }
+
+    /** The machines go on with the story. @param more instructions that each could do since the last picture @param fast as much as there is time for @return ms on the GPU, if it is measured */
+    private double calculate(long begin, double more, boolean fast, boolean measure) {
+        ready = more > 0 ? Math.min(ready + more, 2000) : 0;
+        double ms = 0;
+        for (int n = 0; more > 0 && System.nanoTime() - begin < SPEND * 1e6; n++) {
+            var thread = tale;
+            if (job == null && thread != null && thread.isAlive()) {
+                job = teller.crowd().next(n == 0 ? 1 : 2);
+            }
+            if (job == null || !fast && ready < job.work().most()) {
+                break;
+            }
+            ready -= job.work().most();
+            for (double time : Meter.read(machines.calculate(job, measure)).values()) {
+                ms += time;
+            }
+            job = null;
+        }
+        return ms;
+    }
+
+    /** All machines leave their work and become a language model. @param whom only this one can end it @param luck null: always the same story */
+    synchronized void tell(Object whom, String begin, java.util.Random luck, Consumer<String> piece, Runnable over) {
+        stop();
+        boolean first = teller == null;
+        if (first) {
+            teller = new Teller(Teller.Way.BABIES, false);
+        }
+        Boolean done = alone(() -> {
+            if (first) {
+                machines.learn(teller.crowd());
+            }
+            machines.dress(true);
+            listener = whom;
+            ready = 0;
+            return true;
+        });
+        if (done == null) {
+            return;
+        }
+        tale = Thread.ofPlatform().daemon().name("story").start(() -> {
+            try {
+                teller.tell(begin, luck, Teller.CONTEXT, piece);
+                over.run();
+            } catch (java.util.concurrent.CancellationException e) {
+                // nobody wants to hear the rest
+            }
+        });
+    }
+
+    private void stop() {
+        var thread = tale;
+        if (thread != null) {
+            thread.interrupt();
+            try {
+                thread.join();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            tale = null;
+        }
+        alone(() -> job = null);
+    }
+
+    /** The story ends, and all machines go back to the first program. */
+    synchronized void quiet(Object whom) {
+        if (!whom.equals(listener)) {
+            return;
+        }
+        stop();
+        alone(() -> {
+            listener = null;
+            machines.dress(false);
+            warm(machines);
+            return true;
+        });
+    }
+
+    /** They began long before, so each is somewhere else. */
+    private void warm(Machines all) {
+        all.orders.set(Wall.SHOWS, Wall.ITSELF);
+        all.orders.set(Wall.PAUSE, 0);
+        for (int n = 0; n < 50 && !closed; n++) {
+            all.run(1000);
+        }
+        all.orders.set(Wall.CHOSEN, Machines.HERO);
+        all.orders.set(Wall.AGAIN, Machines.HERO);
+        all.orders.set(Wall.WITH, Machines.FAMOUS);
+        all.run(0);
+    }
+
+    /** What the chosen machine does in the story. */
+    String says() {
+        return alone(() -> {
+            if (listener == null) {
+                return "";
+            }
+            var store = new int[Wall.LINES];
+            for (int n = 0; n < store.length; n++) {
+                store[n] = machines.one.get(n);
+            }
+            return teller.crowd().says(machines.orders.get(Wall.CHOSEN), store);
+        });
     }
 
     /** A picture of the webcam, or null when it is off. */
@@ -162,6 +278,10 @@ public class Room {
     @PreDestroy
     void close() {
         closed = true;
+        var thread = tale;
+        if (thread != null) {
+            thread.interrupt();
+        }
         gpu.lock();
         gpu.unlock();
     }

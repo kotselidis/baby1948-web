@@ -57,9 +57,15 @@ button[aria-pressed=true] { background: #c9ecd2; color: #04140a; border-color: #
 .main { background: #6dff93; border-color: #6dff93; color: #04140a; font-weight: 600; min-width: 128px }
 .main:hover { background: #a5ffbd }
 :focus-visible { outline: 2px solid #c9ffd8; outline-offset: 2px }
-#card, #help, #desk, #marks { display: none }
-.near #desk, .programming:not(.learning, .mirror) #help, :is(.learning, .mirror) #card, .programming #marks { display: block }
-.near :is(aside, #hunt), .programming :is(#one, #what, #again), :is(.learning, .mirror) :is(#what, #one), .mirror :is(#back, #onward, #good) { display: none }
+#card, #help, #desk, #marks, #tale { display: none }
+.near #desk, .programming:not(.learning, .mirror) #help, :is(.learning, .mirror) #card, .programming #marks, .telling #tale { display: block }
+.near :is(aside, #hunt), .programming :is(#one, #what, #again), :is(.learning, .mirror) :is(#what, #one), .mirror :is(#back, #onward, #good), .telling :is(#what, #one, #hunt, #again), .telling #desk .row { display: none }
+#tale { position: fixed; left: 28px; top: 74px; width: 300px; max-height: calc(100vh - 160px); overflow: auto; background: rgba(3, 18, 9, .86); border: 1px solid #1d4a2a; border-radius: 10px; padding: 16px 18px }
+#told { font: 17px/1.5 Georgia, serif; color: #eafff0; min-height: 6em; max-height: 46vh; overflow: auto; white-space: pre-line; margin: 8px 0 }
+#told .said { background: rgba(109, 255, 147, .2); border-radius: 4px; box-shadow: 0 0 0 3px rgba(109, 255, 147, .2) }
+#how { font-size: 13px; color: #a5cfb0; min-height: 2.9em; margin-bottom: 8px }
+#begin { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px }
+.telling #lines { pointer-events: none }
 #card, #help { position: fixed; left: 28px; top: 74px; width: 280px; max-height: calc(100vh - 160px); overflow: auto; background: rgba(3, 18, 9, .86); border: 1px solid #1d4a2a; border-radius: 10px; padding: 16px 18px }
 #place, #voicing { font-size: 13px; color: #7fb98f }
 #title { font-size: 20px; color: #eafff0; margin: 2px 0 8px }
@@ -106,7 +112,8 @@ dialog ul { padding-left: 18px; margin-top: 6px }
 a { color: #6dff93 }
 dialog form { margin-top: 18px; text-align: right }
 #loading { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); color: #6dff93; font-size: 18px }
-@media (max-width: 1000px) { .programming:not(.learning) #help { display: none } #right { width: 300px; bottom: 116px } #lines li { grid-template-columns: 26px 90px 1fr } }
+@media (max-width: 1000px) { #tale { max-height: calc(100vh - 200px) } #told { max-height: 34vh } .programming:not(.learning) #help { display: none } #right { width: 300px; bottom: 116px } #lines li { grid-template-columns: 26px 90px 1fr } }
 @media (max-width: 1100px) { header, #one, #hunt, aside { text-shadow: 0 0 6px #000, 0 0 12px #000 } }
 @media (max-width: 760px) { #what, #one, #hunt, aside dl { display: none } header { left: 16px; width: 150px } #right { right: 16px } #many { font-size: 26px } footer { left: 16px; right: 16px } nav { gap: 8px } #about { margin-left: 0 } }
+@media (max-width: 760px) { #tale { left: 16px; top: auto; bottom: 150px; right: 16px; width: auto; max-height: 45vh } }
 @media (max-height: 620px) { #hunt { display: none } }

@@ -143,28 +143,28 @@ fn Wall_draw(@builtin(global_invocation_id) tc_thread: vec3<u32>) {
   var stays: f32;
   var old: f32;
   var value_3: f32;
-  id = i32(tc_thread[0] + tc_args[0][3]);  // Wall.java:214
-  wide = tc_f2i(view[5u]);  // Wall.java:215
-  high = tc_f2i(view[6u]);  // Wall.java:216
+  id = i32(tc_thread[0] + tc_args[0][3]);  // Wall.java:215
+  wide = tc_f2i(view[5u]);  // Wall.java:216
+  high = tc_f2i(view[6u]);  // Wall.java:217
   if (!(id >= (wide * high))) {
-    py = id / wide;  // Wall.java:218
-    px = id - (py * wide);  // Wall.java:219
-    scale = view[4u];  // Wall.java:220
-    u = view[2u] + (((f32(px) + 0.5f) - (f32(wide) * 0.5f)) * scale);  // Wall.java:221
-    v = view[3u] + (((f32(py) + 0.5f) - (f32(high) * 0.5f)) * scale);  // Wall.java:222
-    baseX = tc_f2i(view[0u]);  // Wall.java:223
-    baseY = tc_f2i(view[1u]);  // Wall.java:224
-    near = tc_fmax(0.0f, tc_fmin(1.0f, (0.75f - scale) / 0.4f));  // Wall.java:225
-    others = view[11u];  // Wall.java:226
-    starX = tc_f2i(view[12u]);  // Wall.java:227
-    starY = tc_f2i(view[13u]);  // Wall.java:228
+    py = id / wide;  // Wall.java:219
+    px = id - (py * wide);  // Wall.java:220
+    scale = view[4u];  // Wall.java:221
+    u = view[2u] + (((f32(px) + 0.5f) - (f32(wide) * 0.5f)) * scale);  // Wall.java:222
+    v = view[3u] + (((f32(py) + 0.5f) - (f32(high) * 0.5f)) * scale);  // Wall.java:223
+    baseX = tc_f2i(view[0u]);  // Wall.java:224
+    baseY = tc_f2i(view[1u]);  // Wall.java:225
+    near = tc_fmax(0.0f, tc_fmin(1.0f, (0.75f - scale) / 0.4f));  // Wall.java:226
+    others = view[11u];  // Wall.java:227
+    starX = tc_f2i(view[12u]);  // Wall.java:228
+    starY = tc_f2i(view[13u]);  // Wall.java:229
     if ((tc_isnan(near) || tc_isnan(0.0f)) || (near <= 0.0f)) {
       sum = 0.0f;
     } else {
-      cx = tc_f2i(floor(u / 36.0f));  // Wall.java:231
-      cy = tc_f2i(floor(v / 36.0f));  // Wall.java:232
-      bx = baseX + cx;  // Wall.java:233
-      by = baseY + cy;  // Wall.java:234
+      cx = tc_f2i(floor(u / 36.0f));  // Wall.java:232
+      cy = tc_f2i(floor(v / 36.0f));  // Wall.java:233
+      bx = baseX + cx;  // Wall.java:234
+      by = baseY + cy;  // Wall.java:235
       if (bx < 0i) {
         sum = 0.0f;
       } else {
@@ -177,13 +177,13 @@ fn Wall_draw(@builtin(global_invocation_id) tc_thread: vec3<u32>) {
             if (by >= 1024i) {
               sum = 0.0f;
             } else {
-              x = (u - f32(cx * 36i)) - 2.0f;  // Wall.java:236
-              y = (v - f32(cy * 36i)) - 2.0f;  // Wall.java:237
-              ex = tc_fmax(0.0f, abs(x - 16.0f) - 14.8f);  // Wall.java:238
-              ey = tc_fmax(0.0f, abs(y - 16.0f) - 14.8f);  // Wall.java:239
-              edge = sqrt((ex * ex) + (ey * ey)) - 2.4f;  // Wall.java:240
-              glass = tc_fmax(0.0f, tc_fmin(1.0f, 0.5f - (edge / tc_fmax(0.1f, scale))));  // Wall.java:241
-              value = glass * 0.018f;  // Wall.java:242
+              x = (u - f32(cx * 36i)) - 2.0f;  // Wall.java:237
+              y = (v - f32(cy * 36i)) - 2.0f;  // Wall.java:238
+              ex = tc_fmax(0.0f, abs(x - 16.0f) - 14.8f);  // Wall.java:239
+              ey = tc_fmax(0.0f, abs(y - 16.0f) - 14.8f);  // Wall.java:240
+              edge = sqrt((ex * ex) + (ey * ey)) - 2.4f;  // Wall.java:241
+              glass = tc_fmax(0.0f, tc_fmin(1.0f, 0.5f - (edge / tc_fmax(0.1f, scale))));  // Wall.java:242
+              value = glass * 0.018f;  // Wall.java:243
               if ((tc_isnan(x) || tc_isnan(0.0f)) || (x < 0.0f)) {
                 value_1 = value;
               } else {
@@ -196,31 +196,31 @@ fn Wall_draw(@builtin(global_invocation_id) tc_thread: vec3<u32>) {
                     if ((tc_isnan(y) || tc_isnan(32.0f)) || (y >= 32.0f)) {
                       value_1 = value;
                     } else {
-                      i = tc_f2i(x);  // Wall.java:244
-                      j = tc_f2i(y);  // Wall.java:245
-                      baby = (by * 1024i) + bx;  // Wall.java:246
-                      bit = bitcast<i32>(bitcast<u32>(stores[u32(((baby * 32i) + j))]) >> (u32(i) & 31u)) & 1i;  // Wall.java:247
-                      max_ = tc_fmax(0.06f, scale * 0.7f);  // Wall.java:248
-                      dy = (y - f32(j)) - 0.5f;  // Wall.java:184
-                      dx = (x - f32(i)) - 0.5f;  // Wall.java:185
+                      i = tc_f2i(x);  // Wall.java:245
+                      j = tc_f2i(y);  // Wall.java:246
+                      baby = (by * 1024i) + bx;  // Wall.java:247
+                      bit = bitcast<i32>(bitcast<u32>(stores[u32(((baby * 32i) + j))]) >> (u32(i) & 31u)) & 1i;  // Wall.java:248
+                      max_ = tc_fmax(0.06f, scale * 0.7f);  // Wall.java:249
+                      dy = (y - f32(j)) - 0.5f;  // Wall.java:185
+                      dx = (x - f32(i)) - 0.5f;  // Wall.java:186
                       if (bit != 1i) {
                         dx_1 = dx;
                         size = 0.1f;
                         bright = 0.42f;
                       } else {
-                        dx_1 = tc_fmax(0.0f, abs(dx) - 0.24f);  // Wall.java:189
+                        dx_1 = tc_fmax(0.0f, abs(dx) - 0.24f);  // Wall.java:190
                         size = 0.19f;
                         bright = 1.0f;
                       }
-                      far = sqrt((dx_1 * dx_1) + (dy * dy));  // Wall.java:193
-                      t = tc_fmax(0.0f, tc_fmin(1.0f, ((size + max_) - far) / (2.0f * max_)));  // Wall.java:194
-                      v234 = ((bright * t) * t) * (3.0f - (2.0f * t));  // Wall.java:195
+                      far = sqrt((dx_1 * dx_1) + (dy * dy));  // Wall.java:194
+                      t = tc_fmax(0.0f, tc_fmin(1.0f, ((size + max_) - far) / (2.0f * max_)));  // Wall.java:195
+                      v234 = ((bright * t) * t) * (3.0f - (2.0f * t));  // Wall.java:196
                       if (j != (rest[u32(((baby * 8i) + 1i))] & 31i)) {
                         bright_1 = v234;
                       } else {
-                        bright_1 = v234 * 1.5f;  // Wall.java:250
+                        bright_1 = v234 * 1.5f;  // Wall.java:251
                       }
-                      value_1 = value + bright_1;  // Wall.java:252
+                      value_1 = value + bright_1;  // Wall.java:253
                     }
                   }
                 }
@@ -233,10 +233,10 @@ fn Wall_draw(@builtin(global_invocation_id) tc_thread: vec3<u32>) {
                     break;
                   }
                 }
-                value_2 = value_1 * others;  // Wall.java:255
+                value_2 = value_1 * others;  // Wall.java:256
               }
               }
-              sum = 0.0f + (near * value_2);  // Wall.java:257
+              sum = 0.0f + (near * value_2);  // Wall.java:258
             }
           }
         }
@@ -245,22 +245,22 @@ fn Wall_draw(@builtin(global_invocation_id) tc_thread: vec3<u32>) {
     if ((tc_isnan(near) || tc_isnan(1.0f)) || (near >= 1.0f)) {
       sum_1 = sum;
     } else {
-      v114 = scale * 0.5f;  // Wall.java:261
-      left = u - v114;  // Wall.java:261
-      right = u + v114;  // Wall.java:262
-      top = v - v114;  // Wall.java:263
-      bottom = v + v114;  // Wall.java:264
-      x1 = tc_f2i(floor(left / 36.0f));  // Wall.java:265
-      x2 = tc_f2i(floor(right / 36.0f));  // Wall.java:266
-      cy_1 = tc_f2i(floor(top / 36.0f));  // Wall.java:267
-      y2 = tc_f2i(floor(bottom / 36.0f));  // Wall.java:268
+      v114 = scale * 0.5f;  // Wall.java:262
+      left = u - v114;  // Wall.java:262
+      right = u + v114;  // Wall.java:263
+      top = v - v114;  // Wall.java:264
+      bottom = v + v114;  // Wall.java:265
+      x1 = tc_f2i(floor(left / 36.0f));  // Wall.java:266
+      x2 = tc_f2i(floor(right / 36.0f));  // Wall.java:267
+      cy_1 = tc_f2i(floor(top / 36.0f));  // Wall.java:268
+      y2 = tc_f2i(floor(bottom / 36.0f));  // Wall.java:269
       ones = 0.0f;
       all = 0.0f;
       loop {
         if (cy_1 > y2) {
           break;
         } else {
-          by_1 = baseY + cy_1;  // Wall.java:272
+          by_1 = baseY + cy_1;  // Wall.java:273
           if (by_1 < 0i) {
             ones_3 = ones;
             all_3 = all;
@@ -269,14 +269,14 @@ fn Wall_draw(@builtin(global_invocation_id) tc_thread: vec3<u32>) {
               ones_3 = ones;
               all_3 = all;
             } else {
-              v131 = f32(cy_1 * 36i);  // Wall.java:274
-              from_ = tc_fmax(0.0f, tc_fmin(32.0f, (top - v131) - 2.0f));  // Wall.java:274
-              to = tc_fmax(0.0f, tc_fmin(32.0f, (bottom - v131) - 2.0f));  // Wall.java:275
-              by_off = by_1 * 1024i;  // Wall.java:282
-              last = min(31i, tc_f2i(to));  // Wall.java:284
-              j_1 = tc_f2i(from_);  // Wall.java:285
-              v142 = by_1 != starY;  // Wall.java:296
-              v143 = to - from_;  // Wall.java:300
+              v131 = f32(cy_1 * 36i);  // Wall.java:275
+              from_ = tc_fmax(0.0f, tc_fmin(32.0f, (top - v131) - 2.0f));  // Wall.java:275
+              to = tc_fmax(0.0f, tc_fmin(32.0f, (bottom - v131) - 2.0f));  // Wall.java:276
+              by_off = by_1 * 1024i;  // Wall.java:283
+              last = min(31i, tc_f2i(to));  // Wall.java:285
+              j_1 = tc_f2i(from_);  // Wall.java:286
+              v142 = by_1 != starY;  // Wall.java:297
+              v143 = to - from_;  // Wall.java:301
               cx_1 = x1;
               ones_1 = ones;
               all_1 = all;
@@ -286,7 +286,7 @@ fn Wall_draw(@builtin(global_invocation_id) tc_thread: vec3<u32>) {
                   all_3 = all_1;
                   break;
                 } else {
-                  bx_1 = baseX + cx_1;  // Wall.java:277
+                  bx_1 = baseX + cx_1;  // Wall.java:278
                   if (bx_1 < 0i) {
                     ones_2 = ones_1;
                     all_2 = all_1;
@@ -295,61 +295,61 @@ fn Wall_draw(@builtin(global_invocation_id) tc_thread: vec3<u32>) {
                       ones_2 = ones_1;
                       all_2 = all_1;
                     } else {
-                      v148 = f32(cx_1 * 36i);  // Wall.java:279
-                      a = tc_fmax(0.0f, tc_fmin(32.0f, (left - v148) - 2.0f));  // Wall.java:279
-                      b = tc_fmax(0.0f, tc_fmin(32.0f, (right - v148) - 2.0f));  // Wall.java:280
+                      v148 = f32(cx_1 * 36i);  // Wall.java:280
+                      a = tc_fmax(0.0f, tc_fmin(32.0f, (left - v148) - 2.0f));  // Wall.java:280
+                      b = tc_fmax(0.0f, tc_fmin(32.0f, (right - v148) - 2.0f));  // Wall.java:281
                       if ((tc_isnan(b) || tc_isnan(a)) || (b <= a)) {
                         ones_2 = ones_1;
                         all_2 = all_1;
                       } else {
-                        baby_1 = by_off + bx_1;  // Wall.java:282
-                        baby_off = baby_1 * 32i;  // Wall.java:287
-                        i_1 = tc_f2i(b);  // Wall.java:206
-                        v158 = i_1 <= 31i;  // Wall.java:207
-                        v160 = (1i << (u32(i_1) & 31u)) - 1i;  // Wall.java:210
-                        v162 = b - f32(i_1);  // Wall.java:210
-                        i_2 = tc_f2i(a);  // Wall.java:206
-                        v163 = i_2 <= 31i;  // Wall.java:207
-                        v165 = (1i << (u32(i_2) & 31u)) - 1i;  // Wall.java:210
-                        v167 = a - f32(i_2);  // Wall.java:210
+                        baby_1 = by_off + bx_1;  // Wall.java:283
+                        baby_off = baby_1 * 32i;  // Wall.java:288
+                        i_1 = tc_f2i(b);  // Wall.java:207
+                        v158 = i_1 <= 31i;  // Wall.java:208
+                        v160 = (1i << (u32(i_1) & 31u)) - 1i;  // Wall.java:211
+                        v162 = b - f32(i_1);  // Wall.java:211
+                        i_2 = tc_f2i(a);  // Wall.java:207
+                        v163 = i_2 <= 31i;  // Wall.java:208
+                        v165 = (1i << (u32(i_2) & 31u)) - 1i;  // Wall.java:211
+                        v167 = a - f32(i_2);  // Wall.java:211
                         j_2 = j_1;
                         mine = 0.0f;
                         loop {
                           if (j_2 > last) {
                             break;
                           } else {
-                            v169 = f32(j_2);  // Wall.java:286
-                            part = tc_fmin(to, v169 + 1.0f) - tc_fmax(from_, v169);  // Wall.java:286
-                            line = stores[u32((baby_off + j_2))];  // Wall.java:287
+                            v169 = f32(j_2);  // Wall.java:287
+                            part = tc_fmin(to, v169 + 1.0f) - tc_fmax(from_, v169);  // Wall.java:287
+                            line = stores[u32((baby_off + j_2))];  // Wall.java:288
                             if (v158) {
-                              v260 = line & v160;  // Wall.java:210
-                              c_2 = v260 - (bitcast<i32>(bitcast<u32>(v260) >> 1u) & 1431655765i);  // Wall.java:199
-                              c_3 = (c_2 & 858993459i) + (bitcast<i32>(bitcast<u32>(c_2) >> 2u) & 858993459i);  // Wall.java:200
+                              v260 = line & v160;  // Wall.java:211
+                              c_2 = v260 - (bitcast<i32>(bitcast<u32>(v260) >> 1u) & 1431655765i);  // Wall.java:200
+                              c_3 = (c_2 & 858993459i) + (bitcast<i32>(bitcast<u32>(c_2) >> 2u) & 858993459i);  // Wall.java:201
                               v243 = f32(bitcast<i32>(bitcast<u32>((((c_3 + bitcast<i32>(bitcast<u32>(c_3) >> 4u)) & 252645135i) * 16843009i)) >> 24u)) + (v162 * f32(bitcast<i32>(bitcast<u32>(line) >> (u32(i_1) & 31u)) & 1i));
                             } else {
-                              c = line - (bitcast<i32>(bitcast<u32>(line) >> 1u) & 1431655765i);  // Wall.java:199
-                              c_1 = (c & 858993459i) + (bitcast<i32>(bitcast<u32>(c) >> 2u) & 858993459i);  // Wall.java:200
+                              c = line - (bitcast<i32>(bitcast<u32>(line) >> 1u) & 1431655765i);  // Wall.java:200
+                              c_1 = (c & 858993459i) + (bitcast<i32>(bitcast<u32>(c) >> 2u) & 858993459i);  // Wall.java:201
                               v243 = f32(bitcast<i32>(bitcast<u32>((((c_1 + bitcast<i32>(bitcast<u32>(c_1) >> 4u)) & 252645135i) * 16843009i)) >> 24u));
                             }
                             if (v163) {
-                              v301 = line & v165;  // Wall.java:210
-                              c_6 = v301 - (bitcast<i32>(bitcast<u32>(v301) >> 1u) & 1431655765i);  // Wall.java:199
-                              c_7 = (c_6 & 858993459i) + (bitcast<i32>(bitcast<u32>(c_6) >> 2u) & 858993459i);  // Wall.java:200
+                              v301 = line & v165;  // Wall.java:211
+                              c_6 = v301 - (bitcast<i32>(bitcast<u32>(v301) >> 1u) & 1431655765i);  // Wall.java:200
+                              c_7 = (c_6 & 858993459i) + (bitcast<i32>(bitcast<u32>(c_6) >> 2u) & 858993459i);  // Wall.java:201
                               v282 = f32(bitcast<i32>(bitcast<u32>((((c_7 + bitcast<i32>(bitcast<u32>(c_7) >> 4u)) & 252645135i) * 16843009i)) >> 24u)) + (v167 * f32(bitcast<i32>(bitcast<u32>(line) >> (u32(i_2) & 31u)) & 1i));
                             } else {
-                              c_4 = line - (bitcast<i32>(bitcast<u32>(line) >> 1u) & 1431655765i);  // Wall.java:199
-                              c_5 = (c_4 & 858993459i) + (bitcast<i32>(bitcast<u32>(c_4) >> 2u) & 858993459i);  // Wall.java:200
+                              c_4 = line - (bitcast<i32>(bitcast<u32>(line) >> 1u) & 1431655765i);  // Wall.java:200
+                              c_5 = (c_4 & 858993459i) + (bitcast<i32>(bitcast<u32>(c_4) >> 2u) & 858993459i);  // Wall.java:201
                               v282 = f32(bitcast<i32>(bitcast<u32>((((c_5 + bitcast<i32>(bitcast<u32>(c_5) >> 4u)) & 252645135i) * 16843009i)) >> 24u));
                             }
-                            mine = mine + (part * (v243 - v282));  // Wall.java:288
-                            j_2 = j_2 + 1i;  // Wall.java:285
+                            mine = mine + (part * (v243 - v282));  // Wall.java:289
+                            j_2 = j_2 + 1i;  // Wall.java:286
                           }
                         }
-                        stands = rest[u32(((baby_1 * 8i) + 2i))];  // Wall.java:290
+                        stands = rest[u32(((baby_1 * 8i) + 2i))];  // Wall.java:291
                         if (stands <= 0i) {
                           flash = 0.0f;
                         } else {
-                          flash = 1.6f * tc_fmax(0.0f, 1.0f - (f32(stands) / 24.0f));  // Wall.java:293
+                          flash = 1.6f * tc_fmax(0.0f, 1.0f - (f32(stands) / 24.0f));  // Wall.java:294
                         }
                         if (bx_1 != starX) {
                           seen = others;
@@ -360,28 +360,28 @@ fn Wall_draw(@builtin(global_invocation_id) tc_thread: vec3<u32>) {
                             seen = 1.0f;
                           }
                         }
-                        ones_2 = ones_1 + ((seen * mine) * (1.0f + flash));  // Wall.java:299
-                        all_2 = all_1 + ((seen * (b - a)) * v143);  // Wall.java:300
+                        ones_2 = ones_1 + ((seen * mine) * (1.0f + flash));  // Wall.java:300
+                        all_2 = all_1 + ((seen * (b - a)) * v143);  // Wall.java:301
                       }
                     }
                   }
-                  cx_1 = cx_1 + 1i;  // Wall.java:276
+                  cx_1 = cx_1 + 1i;  // Wall.java:277
                   ones_1 = ones_2;
                   all_1 = all_2;
                 }
               }
             }
           }
-          cy_1 = cy_1 + 1i;  // Wall.java:271
+          cy_1 = cy_1 + 1i;  // Wall.java:272
           ones = ones_3;
           all = all_3;
         }
       }
-      sum_1 = sum + (((1.0f - near) * ((all * 0.022f) + (ones * 0.235f))) / (scale * scale));  // Wall.java:306
+      sum_1 = sum + (((1.0f - near) * ((all * 0.022f) + (ones * 0.235f))) / (scale * scale));  // Wall.java:307
     }
-    stays = view[7u];  // Wall.java:308
-    old = light[u32(id)];  // Wall.java:309
-    value_3 = tc_fmax(0.0f, sum_1 - view[10u]) * view[8u];  // Wall.java:310
-    light[u32(id)] = tc_fmax(value_3, (old * stays) + (value_3 * (1.0f - stays)));  // Wall.java:311
+    stays = view[7u];  // Wall.java:309
+    old = light[u32(id)];  // Wall.java:310
+    value_3 = tc_fmax(0.0f, sum_1 - view[10u]) * view[8u];  // Wall.java:311
+    light[u32(id)] = tc_fmax(value_3, (old * stays) + (value_3 * (1.0f - stays)));  // Wall.java:312
   }
 }

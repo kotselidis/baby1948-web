@@ -34,7 +34,7 @@ let size; fit(); addEventListener('resize', () => { const close = near(); fit();
 const [hx, hy] = middle(HERO)
 const GLASS = { x: 1641, y: 1163, wide: 180, dots: 50 } // the round glass in the photo, and how many dots wide it is
 const nearest = () => Math.log(GLASS.dots / Math.min(innerHeight * .62, Math.max(300, innerWidth - 830))), farthest = () => Math.log(SIDE * PITCH * 1.02 / Math.min(innerHeight - 90, innerWidth))
-let programming = false
+let programming = false, tale = null // the story, while the machines tell one
 const eye = { x: hx, y: hy, far: nearest() }
 // one alone at first; the others come out of the dark
 const others = () => { const [x, y] = middle(chosen), off = Math.hypot(eye.x - x, eye.y - y) / PITCH; return Math.max(0, Math.min(1, Math.max((eye.far - nearest() - 1.1) / .9, off * 2 - .4))) }
@@ -48,7 +48,7 @@ const isOut = () => (travel ? travel.far : eye.far) > (nearest() + farthest()) /
 const ONE = $('what').textContent
 function name() {
   $('out').textContent = isOut() ? 'Back to one' : 'Zoom out'
-  $('what').textContent = !isOut() ? ONE : film ? 'A million of them, and all are running. Together they are your mirror. Click on any of them, or scroll, to come closer.'
+  $('what').textContent = !isOut() || tale ? ONE : film ? 'A million of them, and all are running. Together they are your mirror. Click on any of them, or scroll, to come closer.'
     : 'A million of them, and all are running. Together they show the memory of the one in the middle. Click on any of them, or scroll, to come closer.'
 }
 function move() {
@@ -61,7 +61,8 @@ function move() {
   lastMove = performance.now()
   if (t === 1) travel = null
 }
-$('out').onclick = () => { const [x, y] = middle(chosen); isOut() ? go(nearest(), x, y, 9) : go(farthest(), MIDDLE, MIDDLE + 26 * Math.exp(farthest()), 14) }
+const all = seconds => go(farthest(), MIDDLE, (tale ? 314 * PITCH : MIDDLE) + 26 * Math.exp(farthest()), seconds) // the story needs only the upper 628 rows
+$('out').onclick = () => { const [x, y] = middle(chosen); isOut() ? go(nearest(), x, y, 9) : all(14) }
 canvas.onwheel = e => {
   e.preventDefault(); travel = null
   const before = Math.exp(eye.far)
@@ -150,6 +151,7 @@ function tell(head, ms, now) {
   const seconds = Math.max(.2, (now - ran[0][0]) / 1000), all = ran.reduce((s, r) => s + r[1], 0) / seconds, each = ran.reduce((s, r) => s + r[2], 0) / seconds
   const rows = [['Pictures a second', shown.length], ['GPU for a picture', ms.toFixed(1) + ' ms'], ['Machines running', count(SIDE * SIDE - head[44])], ['Instructions a second', all > 1e9 ? (all / 1e9).toFixed(1) + ' billion' : count(all / 1e6) + ' million'], ['Speed of each', (each * .0012).toFixed(each < 80 ? 3 : 1) + ' × 1948'], ['Answers found', count(head[45])]]
   $('numbers').innerHTML = rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')
+  if (tale) { tale.numbers(all); return }
   const line = head[33] & 31, code = head[line], f = code >>> 13 & 7, s = code & 31, number = head[35], stopped = head[34] > 0
   $('task').textContent = `It looks for the highest factor of ${count(number)}, and tries ${count(Math.max(1, head[20]))}.`
   if (!number) {
@@ -212,7 +214,7 @@ function grey(video) {
   for (let i = 0; i < to.length; i++) to[i] = table[to[i]]
   return to
 }
-$('webcam').onclick = () => film ? stopFilm() : startFilm()
+$('webcam').onclick = () => { if (film) return stopFilm(); tale?.end(); startFilm() }
 
 // ---- find a program
 const NAMES = { gpu: 'GPU, TornadoVM', plain: 'One CPU core, Java' }

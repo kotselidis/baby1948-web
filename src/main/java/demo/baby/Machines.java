@@ -21,6 +21,7 @@ final class Machines {
     static final int HERO = 512 * Wall.SIDE + 511;
     static final int FAMOUS = 1 << 18;
     private static final int GROUP = 64;
+    private static final int WALL = 0, DRESS = 1, STORY = 2;
 
     final IntArray orders = new IntArray(Wall.ORDERS);
     final FloatArray view = new FloatArray(Wall.VIEWS);
@@ -31,10 +32,14 @@ final class Machines {
     private final IntArray rest = new IntArray(Wall.MANY * Wall.EACH);
     private final IntArray picture = new IntArray(Wall.MANY / 4);
     private final IntArray pixels = new IntArray(Wall.WIDEST * Wall.HIGHEST / 4);
+    // for the story
+    private final IntArray which = new IntArray(2), scripts = new IntArray(Crowd.MOST * Wall.LINES), wire = new IntArray(Crowd.MOST * 2), results = new IntArray(Crowd.MOST);
+    private final IntArray tasks = new IntArray(Crowd.ORDERS), inputs = new IntArray(Crowd.INPUTS), fresh = new IntArray(Crowd.FRESH * (Wall.LINES + 1)), outputs = new IntArray(Crowd.OUTPUTS);
     private final TornadoExecutionPlan plan;
     private TornadoExecutionResult last;
     long instructions, standing, done;
     private int logged;
+    private boolean dressed;
 
     Machines() {
         this(true, id -> Programs.first(number(id)));
@@ -81,7 +86,24 @@ final class Machines {
         } else {
             graph = graph.transferToHost(DataTransferMode.EVERY_EXECUTION, one, counts).transferToHost(DataTransferMode.UNDER_DEMAND, stores, rest);
         }
-        plan = new TornadoExecutionPlan(graph.snapshot()).withGridScheduler(grids);
+        graph = graph.persistOnDevice(stores, rest);
+
+        var dress = new TaskGraph("dress").consumeFromDevice("wall", stores, rest).transferToDevice(DataTransferMode.FIRST_EXECUTION, scripts, program).transferToDevice(DataTransferMode.EVERY_EXECUTION, which)
+                .task("all", Crowd::dress, new KernelContext(), which, scripts, program, stores, rest).transferToHost(DataTransferMode.EVERY_EXECUTION, which).persistOnDevice(stores, rest);
+        grids.addWorkerGrid("dress.all", grid(Wall.MANY));
+
+        results.init(0);
+        var story = new TaskGraph("story").consumeFromDevice("wall", stores, rest).transferToDevice(DataTransferMode.FIRST_EXECUTION, wire, results)
+                .transferToDevice(DataTransferMode.EVERY_EXECUTION, tasks, inputs, fresh)
+                .task("load", Crowd::load, new KernelContext(), fresh, tasks, stores);
+        grids.addWorkerGrid("story.load", grid(Crowd.FRESH));
+        for (int level = 0; level < Crowd.LEVELS; level++) {
+            story = story.task("work" + level, Crowd::work, new KernelContext(), level, tasks, inputs, stores, rest, wire, results);
+            grids.addWorkerGrid("story.work" + level, grid(level == 0 ? Crowd.WIDEST : Crowd.NARROW));
+        }
+        story = story.task("gather", Crowd::gather, new KernelContext(), tasks, results, outputs).transferToHost(DataTransferMode.EVERY_EXECUTION, outputs).persistOnDevice(stores, rest);
+        grids.addWorkerGrid("story.gather", grid(Crowd.OUTPUTS));
+        plan = new TornadoExecutionPlan(graph.snapshot(), dress.snapshot(), story.snapshot()).withGridScheduler(grids);
         orders.set(Wall.AGAIN, -1);
         orders.set(Wall.CHOSEN, HERO);
         orders.set(Wall.STRONG, 256);
@@ -134,7 +156,7 @@ final class Machines {
 
     void run(int steps) {
         orders.set(Wall.STEPS, steps);
-        last = plan.execute();
+        last = plan.withGraph(WALL).execute();
         orders.set(Wall.AGAIN, -1);
         instructions = standing = done = 0;
         for (int row = 0; row < Wall.SIDE; row++) {
@@ -148,11 +170,62 @@ final class Machines {
     String measured(int steps) {
         plan.withProfiler(ProfilerMode.SILENT);
         run(steps);
-        String log = last.getProfilerResult().getProfileLog(); // it grows with each measurement, and only its end is new
+        return news(last);
+    }
+
+    private String news(TornadoExecutionResult done) {
+        String log = done.getProfilerResult().getProfileLog(); // it grows with each measurement, and only its end is new
         String news = log.substring(log.length() < logged ? 0 : logged);
         logged = log.length();
         plan.withoutProfiler().clearProfiles();
         return news;
+    }
+
+    /** Before the first story. */
+    void learn(Crowd crowd) {
+        crowd.write(scripts, wire);
+        which.set(1, crowd.machines());
+    }
+
+    /** All machines get the programs of the story, or their own ones again. */
+    void dress(boolean story) {
+        which.set(0, story ? 1 : 0);
+        plan.withGraph(DRESS).execute();
+        if (story && !dressed) {
+            dressed = true;
+            togo.web.Resources.giveBack(scripts); // from now on only the graphics card needs them
+        }
+    }
+
+    /** The machines of the story do one thing, and the others wait. @return if it was measured, what the profiler wrote, or else an empty text */
+    String calculate(Crowd.Job job, boolean measure) {
+        int[] numbers = job.numbers();
+        for (int n = 0; n < numbers.length; n++) {
+            inputs.set(n, numbers[n]);
+        }
+        for (int n = 0; n < job.fresh().length; n++) {
+            fresh.set(n, job.fresh()[n]);
+        }
+        var work = job.work();
+        int top = 0;
+        for (int level = 0; level < Crowd.LEVELS; level++) {
+            tasks.set(2 * level, work.first()[level]);
+            tasks.set(2 * level + 1, work.count()[level]);
+            top = work.count()[level] > 0 ? level : top;
+        }
+        tasks.set(Crowd.OUT, work.first()[top]);
+        tasks.set(Crowd.OUTS, work.rows());
+        tasks.set(Crowd.LOAD, job.fresh().length / (Wall.LINES + 1));
+        if (measure) {
+            plan.withProfiler(ProfilerMode.SILENT);
+        }
+        var done = plan.withGraph(STORY).execute();
+        var sums = new int[work.rows()];
+        for (int n = 0; n < sums.length; n++) {
+            sums[n] = work.turned() ? -outputs.get(n) : outputs.get(n);
+        }
+        job.sums().complete(sums);
+        return measure ? news(done) : "";
     }
 
     /** Fetches all stores, and what else belongs to each Baby. */

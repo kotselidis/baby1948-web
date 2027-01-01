@@ -44,30 +44,30 @@ fn Wall_shrink(@builtin(global_invocation_id) tc_thread: vec3<u32>) {
   var sum_13: f32;
   var sum_14: f32;
   var sum_15: f32;
-  id = i32(tc_thread[0] + tc_args[0][3]);  // Wall.java:317
-  wide = tc_f2i(view[5u]) / 4i;  // Wall.java:318
-  high = tc_f2i(view[6u]) / 4i;  // Wall.java:319
+  id = i32(tc_thread[0] + tc_args[0][3]);  // Wall.java:318
+  wide = tc_f2i(view[5u]) / 4i;  // Wall.java:319
+  high = tc_f2i(view[6u]) / 4i;  // Wall.java:320
   if (!(id >= (wide * high))) {
-    y = id / wide;  // Wall.java:321
-    x = id - (y * wide);  // Wall.java:322
-    y_off = y * 4i;  // Wall.java:325
-    x_off = x * 4i;  // Wall.java:325
-    sum = 0.0f + light[u32((((y_off * wide) * 4i) + x_off))];  // Wall.java:325
-    sum_1 = sum + light[u32(((((y_off * wide) * 4i) + x_off) + 1i))];  // Wall.java:325
-    sum_2 = sum_1 + light[u32(((((y_off * wide) * 4i) + x_off) + 2i))];  // Wall.java:325
-    sum_3 = sum_2 + light[u32(((((y_off * wide) * 4i) + x_off) + 3i))];  // Wall.java:325
-    sum_4 = sum_3 + light[u32(((((y_off + 1i) * wide) * 4i) + x_off))];  // Wall.java:325
-    sum_5 = sum_4 + light[u32((((((y_off + 1i) * wide) * 4i) + x_off) + 1i))];  // Wall.java:325
-    sum_6 = sum_5 + light[u32((((((y_off + 1i) * wide) * 4i) + x_off) + 2i))];  // Wall.java:325
-    sum_7 = sum_6 + light[u32((((((y_off + 1i) * wide) * 4i) + x_off) + 3i))];  // Wall.java:325
-    sum_8 = sum_7 + light[u32(((((y_off + 2i) * wide) * 4i) + x_off))];  // Wall.java:325
-    sum_9 = sum_8 + light[u32((((((y_off + 2i) * wide) * 4i) + x_off) + 1i))];  // Wall.java:325
-    sum_10 = sum_9 + light[u32((((((y_off + 2i) * wide) * 4i) + x_off) + 2i))];  // Wall.java:325
-    sum_11 = sum_10 + light[u32((((((y_off + 2i) * wide) * 4i) + x_off) + 3i))];  // Wall.java:325
-    sum_12 = sum_11 + light[u32(((((y_off + 3i) * wide) * 4i) + x_off))];  // Wall.java:325
-    sum_13 = sum_12 + light[u32((((((y_off + 3i) * wide) * 4i) + x_off) + 1i))];  // Wall.java:325
-    sum_14 = sum_13 + light[u32((((((y_off + 3i) * wide) * 4i) + x_off) + 2i))];  // Wall.java:325
-    sum_15 = sum_14 + light[u32((((((y_off + 3i) * wide) * 4i) + x_off) + 3i))];  // Wall.java:325
-    small[u32(id)] = (sum_15 * 0.0625f);  // Wall.java:327
+    y = id / wide;  // Wall.java:322
+    x = id - (y * wide);  // Wall.java:323
+    y_off = y * 4i;  // Wall.java:326
+    x_off = x * 4i;  // Wall.java:326
+    sum = 0.0f + light[u32((((y_off * wide) * 4i) + x_off))];  // Wall.java:326
+    sum_1 = sum + light[u32(((((y_off * wide) * 4i) + x_off) + 1i))];  // Wall.java:326
+    sum_2 = sum_1 + light[u32(((((y_off * wide) * 4i) + x_off) + 2i))];  // Wall.java:326
+    sum_3 = sum_2 + light[u32(((((y_off * wide) * 4i) + x_off) + 3i))];  // Wall.java:326
+    sum_4 = sum_3 + light[u32(((((y_off + 1i) * wide) * 4i) + x_off))];  // Wall.java:326
+    sum_5 = sum_4 + light[u32((((((y_off + 1i) * wide) * 4i) + x_off) + 1i))];  // Wall.java:326
+    sum_6 = sum_5 + light[u32((((((y_off + 1i) * wide) * 4i) + x_off) + 2i))];  // Wall.java:326
+    sum_7 = sum_6 + light[u32((((((y_off + 1i) * wide) * 4i) + x_off) + 3i))];  // Wall.java:326
+    sum_8 = sum_7 + light[u32(((((y_off + 2i) * wide) * 4i) + x_off))];  // Wall.java:326
+    sum_9 = sum_8 + light[u32((((((y_off + 2i) * wide) * 4i) + x_off) + 1i))];  // Wall.java:326
+    sum_10 = sum_9 + light[u32((((((y_off + 2i) * wide) * 4i) + x_off) + 2i))];  // Wall.java:326
+    sum_11 = sum_10 + light[u32((((((y_off + 2i) * wide) * 4i) + x_off) + 3i))];  // Wall.java:326
+    sum_12 = sum_11 + light[u32(((((y_off + 3i) * wide) * 4i) + x_off))];  // Wall.java:326
+    sum_13 = sum_12 + light[u32((((((y_off + 3i) * wide) * 4i) + x_off) + 1i))];  // Wall.java:326
+    sum_14 = sum_13 + light[u32((((((y_off + 3i) * wide) * 4i) + x_off) + 2i))];  // Wall.java:326
+    sum_15 = sum_14 + light[u32((((((y_off + 3i) * wide) * 4i) + x_off) + 3i))];  // Wall.java:326
+    small[u32(id)] = (sum_15 * 0.0625f);  // Wall.java:328
   }
 }

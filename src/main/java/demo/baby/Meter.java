@@ -7,7 +7,7 @@ import java.util.regex.Pattern;
 /** How long each kernel takes, as TornadoVM's profiler measured it. */
 final class Meter {
 
-    private static final Pattern TASK = Pattern.compile("\"wall\\.(\\w+)\"\\s*:\\s*\\{([^}]*)}"), TIME = Pattern.compile("\"TASK_KERNEL_TIME\"\\s*:\\s*\"(\\d+)\"");
+    private static final Pattern TASK = Pattern.compile("\"(?:wall|story)\\.(\\w+)\"\\s*:\\s*\\{([^}]*)}"), TIME = Pattern.compile("\"TASK_KERNEL_TIME\"\\s*:\\s*\"(\\d+)\"");
 
     /** @param log of the profiler; if a kernel is there more than once, the last one counts @return ms of each kernel */
     static Map<String, Double> read(String log) {

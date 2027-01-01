@@ -10,8 +10,8 @@ final class Wall {
 
     static final int SIDE = 1024, MANY = SIDE * SIDE;
     static final int LINES = 32;
-    /** What each Baby has beside its store: accumulator, control, for how many pictures it has stood still, its number, how many numbers it has done, instructions in this picture. */
-    static final int EACH = 8, ACCUMULATOR = 0, CONTROL = 1, REST = 2, NUMBER = 3, DONE = 4, DID = 5;
+    /** What each Baby has beside its store: accumulator, control, for how many pictures it has stood still, its number, how many numbers it has done, instructions in this picture, and those before it. */
+    static final int EACH = 8, ACCUMULATOR = 0, CONTROL = 1, REST = 2, NUMBER = 3, DONE = 4, DID = 5, BETWEEN = 6;
     static final int LEVELS = 33; // from no free bit to all of them
 
     /** Orders: instructions to run, how long a Baby rests, which one starts again (or -1), its number (0: it gets its own program instead), which one is copied out, what the wall shows, how strong that is (0 to 256). */
@@ -154,7 +154,8 @@ final class Wall {
             rest.set(mine + ACCUMULATOR, a);
             rest.set(mine + CONTROL, control);
             rest.set(mine + REST, stands);
-            rest.set(mine + DID, did);
+            rest.set(mine + DID, did + rest.get(mine + BETWEEN));
+            rest.set(mine + BETWEEN, 0);
         }
     }
 

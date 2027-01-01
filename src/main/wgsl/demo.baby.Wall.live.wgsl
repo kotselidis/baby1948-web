@@ -1,4 +1,4 @@
-// fade549f4e812994
+// 78972f598e0a7212
 override tc_local_x: u32 = 1u;
 override tc_local_y: u32 = 1u;
 override tc_local_z: u32 = 1u;
@@ -392,19 +392,19 @@ fn Wall_live(@builtin(global_invocation_id) tc_thread: vec3<u32>) {
           bit = bitcast<i32>(bitcast<u32>(one_val) >> (u32(v322) & 31u)) & 1i;  // Wall.java:130
           v324 = x % 32i;  // Wall.java:131
           v330 = y % 32i;  // Wall.java:131
-          dy = ((f32(v330) + 0.5f) * 0.03125f) - 0.5f;  // Wall.java:184
-          dx = ((f32(v324) + 0.5f) * 0.03125f) - 0.5f;  // Wall.java:185
+          dy = ((f32(v330) + 0.5f) * 0.03125f) - 0.5f;  // Wall.java:185
+          dx = ((f32(v324) + 0.5f) * 0.03125f) - 0.5f;  // Wall.java:186
           if (bit != 1i) {
             dx_1 = dx;
             size = 0.1f;
             bright = 0.42f;
           } else {
-            dx_1 = tc_fmax(0.0f, abs(dx) - 0.24f);  // Wall.java:189
+            dx_1 = tc_fmax(0.0f, abs(dx) - 0.24f);  // Wall.java:190
             size = 0.19f;
             bright = 1.0f;
           }
-          far = sqrt((dx_1 * dx_1) + (dy * dy));  // Wall.java:193
-          t = tc_fmax(0.0f, tc_fmin(1.0f, ((size + 0.05f) - far) / 0.1f));  // Wall.java:194
+          far = sqrt((dx_1 * dx_1) + (dy * dy));  // Wall.java:194
+          t = tc_fmax(0.0f, tc_fmin(1.0f, ((size + 0.05f) - far) / 0.1f));  // Wall.java:195
           light = tc_f2i((((bright * t) * t) * (3.0f - (2.0f * t))) * 255.0f);  // Wall.java:131
         }
         if (shows != 2i) {
@@ -522,6 +522,7 @@ fn Wall_live(@builtin(global_invocation_id) tc_thread: vec3<u32>) {
     rest[u32(mine)] = a_2;  // Wall.java:154
     rest[u32((mine + 1i))] = control_2;  // Wall.java:155
     rest[u32((mine + 2i))] = stands_2;  // Wall.java:156
-    rest[u32((mine + 5i))] = did;  // Wall.java:157
+    rest[u32((mine + 5i))] = (did + rest[u32((mine + 6i))]);  // Wall.java:157
+    rest[u32((mine + 6i))] = 0i;  // Wall.java:158
   }
 }
