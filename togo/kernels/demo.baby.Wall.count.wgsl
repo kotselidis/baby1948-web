@@ -18,9 +18,9 @@ fn Wall_count(@builtin(global_invocation_id) tc_thread: vec3<u32>) {
   var mine: i32;
   var did_1: i32;
   var stand_1: i32;
-  id = i32(tc_thread[0] + tc_args[0][3]);  // Wall.java:163
+  id = i32(tc_thread[0] + tc_args[0][3]);  // Wall.java:164
   if (!(id >= 1024i)) {
-    id_off = id * 1024i;  // Wall.java:169
+    id_off = id * 1024i;  // Wall.java:170
     n = 0i;
     did = 0i;
     stand = 0i;
@@ -29,21 +29,21 @@ fn Wall_count(@builtin(global_invocation_id) tc_thread: vec3<u32>) {
       if (n >= 1024i) {
         break;
       } else {
-        mine = (id_off + n) * 8i;  // Wall.java:169
-        did_1 = did + rest[u32((mine + 5i))];  // Wall.java:170
+        mine = (id_off + n) * 8i;  // Wall.java:170
+        did_1 = did + rest[u32((mine + 5i))];  // Wall.java:171
         if (rest[u32((mine + 2i))] <= 0i) {
           stand_1 = stand;
         } else {
-          stand_1 = stand + 1i;  // Wall.java:172
+          stand_1 = stand + 1i;  // Wall.java:173
         }
-        done = done + rest[u32((mine + 4i))];  // Wall.java:174
-        n = n + 1i;  // Wall.java:168
+        done = done + rest[u32((mine + 4i))];  // Wall.java:175
+        n = n + 1i;  // Wall.java:169
         did = did_1;
         stand = stand_1;
       }
     }
-    counts[u32((3i * id))] = did;  // Wall.java:176
-    counts[u32(((3i * id) + 1i))] = stand;  // Wall.java:177
-    counts[u32(((3i * id) + 2i))] = done;  // Wall.java:178
+    counts[u32((3i * id))] = did;  // Wall.java:177
+    counts[u32(((3i * id) + 1i))] = stand;  // Wall.java:178
+    counts[u32(((3i * id) + 2i))] = done;  // Wall.java:179
   }
 }

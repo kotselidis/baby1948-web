@@ -1,5 +1,5 @@
 window.togoAnswers = [{ method: "GET", path: "^/api/tech$" }]
-window.togoMissing = ["This is a web version of an original program, Baby1948, which runs on a JVM with TornadoVM: https://github.com/kotselidis/baby1948", "The narrator reads the tutorial with the voice of the original, which was recorded. What he says about a running program changes each time, so there he speaks with a voice of your own computer. If it has no English voice, you can read what he says.", "\"Find a program\" compares the GPU with one core of the CPU and plain Java. The original also uses all cores, and the Vector API.", "The page does not say how busy the GPU and the CPU are, because a browser does not tell."]
+window.togoMissing = ["The narrator reads the tutorial and the first story with the voice of the original, which was recorded. What he says about a running program changes each time, and so do the other stories, so there he speaks with a voice of your own computer. If it has no English voice, you can read what he says.", "This is a web version of an original program, Baby1948, which runs on a JVM with TornadoVM: https://github.com/kotselidis/baby1948", "\"Find a program\" compares the GPU with one core of the CPU and plain Java. The original also uses all cores, and the Vector API.", "The page does not say how busy the GPU and the CPU are, because a browser does not tell."]
 // Stands between the page and the demo's Java, which runs in a worker of this page: the page's own WebSocket and fetch reach Java instead of a server.
 {
   const here = new URL('.', document.currentScript.src), site = new URL('..', here)
@@ -73,11 +73,12 @@ window.togoMissing = ["This is a web version of an original program, Baby1948, w
     summary { cursor: pointer; padding: 6px 12px } ul { margin: 0; padding: 2px 14px 10px 28px } li { margin: 3px 0 } a { color: #8ab4f8; overflow-wrap: anywhere } details[open] { max-height: 50vh; overflow: auto }
     p { padding: 8px 12px; border-color: #d66; cursor: pointer }
   </style>`
-  const SPOTS = [['left', 'bottom'], ['right', 'bottom'], ['left', 'top'], ['right', 'top'], ['center', 'bottom'], ['center', 'top'], ['left', 'middle'], ['right', 'middle']]
+  const SPOTS = [['left', 'bottom'], ['right', 'bottom'], ['left', 'top'], ['right', 'top'], ['center', 'bottom'], ['center', 'top'], ['left', 'middle'], ['right', 'middle'],
+    ...[75, 25, 62, 38].flatMap(y => [['right', y + '%'], ['left', y + '%']])]
   let spot = -1
   const put = ([x, y]) => Object.assign(note.style, {
-    left: x === 'left' ? '12px' : x === 'center' ? '50%' : '', right: x === 'right' ? '12px' : '', top: y === 'top' ? '12px' : y === 'middle' ? '50%' : '', bottom: y === 'bottom' ? '12px' : '',
-    transform: `translate(${x === 'center' ? '-50%' : 0}, ${y === 'middle' ? '-50%' : 0})`
+    left: x === 'left' ? '12px' : x === 'center' ? '50%' : '', right: x === 'right' ? '12px' : '', top: y === 'top' ? '12px' : y === 'middle' ? '50%' : y.endsWith('%') ? y : '', bottom: y === 'bottom' ? '12px' : '',
+    transform: `translate(${x === 'center' ? '-50%' : 0}, ${y === 'middle' || y.endsWith('%') ? '-50%' : 0})`
   })
   /** What people read or press: the note must not cover it. */
   const taken = () => {

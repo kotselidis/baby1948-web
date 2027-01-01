@@ -52,7 +52,7 @@ function machine(head, view) {
   if (loads > 0 || view.chosen !== chosen) return // this is still the old one
   const did = head[37], from = now.line + 1 & 31, before = now.store.slice(), a = now.a
   now.store.set(head.subarray(0, 32)); now.a = head[32]; now.line = head[33] & 31; now.stopped = head[34] > 0; now.count += did
-  if (!source) adopt(head[35])
+  if (tale) tale.adopt(); else if (!source) adopt(head[35])
   if (did === 1 && !view.first) { now.last = from; now.news = happened(from, before[from], a, now); tells = paced() || !+$('speed').value } else if (did) { now.last = view.first && !now.stopped ? now.line : -1; now.news = '' }
   document.body.classList.toggle('near', near())
   if (near()) { list(); lesson() }
@@ -97,7 +97,7 @@ const rows = Array.from({ length: 32 }, (_, n) => {
 })
 /** Changes a line. The machine goes back to the start. */
 function write(line, word, code) {
-  if (!source) return
+  if (!source || tale) return
   program(true)
   const w = [...source], c = [...codes]; w[line] = word; c[line] = code
   $('speed').value = '0'; changed = true; $('examples').value = ''
@@ -106,8 +106,8 @@ function write(line, word, code) {
 let lit = -2, points = -2
 const put = (e, text) => { if (e.textContent !== text) e.textContent = text }
 function list() {
-  const fast = +$('speed').value > .05 && !now.stopped // too fast to follow
-  const next = now.stopped || fast ? -1 : now.line + 1 & 31, last = fast ? -1 : now.last >= 0 ? now.last : now.count ? now.line : -1
+  const fast = tale || +$('speed').value > .05 && !now.stopped // too fast to follow
+  const next = tale || now.stopped || fast ? -1 : now.line + 1 & 31, last = fast ? -1 : now.last >= 0 ? now.last : now.count ? now.line : -1
   rows.forEach(({ row, input, says }, n) => {
     if (document.activeElement === input || row.classList.contains('wrong')) return
     const code = codes[n] && now.store[n] === source[n], text = textOf(now.store[n], code)
@@ -122,7 +122,7 @@ function list() {
   const runs = +$('speed').value > 0 && !now.stopped
   put($('run'), runs ? 'Stop' : 'Run'); $('step').disabled = now.stopped
   put($('sum'), minus(now.a))
-  put($('news'), now.stopped && !(now.news && talking) ? `The program has ended after ${count(now.count)} instructions.` : +$('speed').value > .05 ? 'It runs.' : now.news || (now.count ? `Stopped. Line ${next} is next.` : 'Ready. Line 1 is the first one.'))
+  if (!tale) put($('news'), now.stopped && !(now.news && talking) ? `The program has ended after ${count(now.count)} instructions.` : +$('speed').value > .05 ? 'It runs.' : now.news || (now.count ? `Stopped. Line ${next} is next.` : 'Ready. Line 1 is the first one.'))
 }
 const restart = () => source && load(source, codes)
 $('run').onclick = () => {
@@ -132,13 +132,13 @@ $('run').onclick = () => {
 }
 $('step').onclick = () => { program(true); $('speed').value = '0'; steps++ }
 $('reset').onclick = () => { program(true); $('speed').value = '0'; restart() }
-$('speed').onchange = () => { if (+$('speed').value) pace = $('speed').value; if (near() && now.stopped && +$('speed').value) restart() }
+$('speed').onchange = () => { if (+$('speed').value) pace = $('speed').value; if (near() && now.stopped && +$('speed').value && !tale) restart() }
 $('examples').onchange = () => { const p = known[$('examples').value]; if (!p) return; program(true); const { word, code } = parse(p.lines); clean(); $('speed').value = '0'; changed = true; load(word, code); $('news').textContent = p.about; about = p.about }
 const clean = () => rows.forEach(r => r.row.classList.remove('wrong'))
 
 // ---- the dots in the round glass are switches
 function spot(e) {
-  if (!near() || travel) return null
+  if (!near() || travel || tale) return null
   const [x, y] = middle(chosen), bit = Math.floor(eye.x + (e.clientX - innerWidth / 2) * Math.exp(eye.far) - x + 16), line = Math.floor(eye.y + (e.clientY - innerHeight / 2) * Math.exp(eye.far) - y + 16)
   return bit >= 0 && bit < 32 && line >= 0 && line < 32 ? { bit, line } : null
 }
@@ -156,6 +156,7 @@ canvas.addEventListener('pointermove', e => {
 canvas.addEventListener('pointerleave', () => { $('spot').textContent = ''; rows[over]?.row.classList.remove('over'); over = -1 })
 
 function program(on) {
+  if (on) tale?.end()
   if (programming === on) return
   programming = on
   document.body.classList.toggle('programming', on); $('program').setAttribute('aria-pressed', on)
@@ -270,7 +271,7 @@ async function say(text, where = null) {
     $('voicing').textContent = e.name === 'NotAllowedError' ? 'Your browser blocked the voice. Press Listen.' : 'This browser has no English voice of its own. You can read along.'
   } finally { clearTimeout(slow); if (mine === telling) talking = false }
 }
-$('voice').onclick = () => { const on = !pressed('voice'); $('voice').setAttribute('aria-pressed', on); put($('voice'), on ? 'Voice on' : 'Voice off'); if (on) speaker(); else air?.suspend(); if (!on) hush(); else if (document.body.classList.contains('mirror')) mirror(true); else if (LESSON()) say(LESSON().text, $('lesson')) }
+$('voice').onclick = () => { const on = !pressed('voice'); $('voice').setAttribute('aria-pressed', on); put($('voice'), on ? 'Voice on' : 'Voice off'); if (on) speaker(); else air?.suspend(); if (!on) hush(); else if (tale) tale.recite(); else if (document.body.classList.contains('mirror')) mirror(true); else if (LESSON()) say(LESSON().text, $('lesson')) }
 
 // ---- the tutorial
 let lessons = [], at = -1, solved = false, about = ''
@@ -282,6 +283,7 @@ const start = n => { // the program and the steps that a lesson begins with
 let having = ''
 async function teach(n) {
   lessons = (await tutorial).lessons
+  if (n >= 0) tale?.end()
   hush()
   if (n >= lessons.length) n = -1
   at = n; solved = false
@@ -343,7 +345,7 @@ function place(view) {
 }
 
 // ---- TornadoVM and the GPU
-const KERNELS = [['Machines', '#6dff93', ['live']], ['Count', '#ffd76a', ['before', 'count', 'after']], ['Draw', '#59c7ff', ['draw']], ['Glow', '#c792ff', ['shrink', 'across', 'down']], ['Brightness', '#ff9f6b', ['develop']]]
+const KERNELS = [['Machines', '#6dff93', ['live', 'story']], ['Count', '#ffd76a', ['before', 'count', 'after']], ['Draw', '#59c7ff', ['draw']], ['Glow', '#c792ff', ['shrink', 'across', 'down']], ['Brightness', '#ff9f6b', ['develop']]]
 const curve = [], cell = (tag, text) => Object.assign(document.createElement(tag), { textContent: text })
 const bytes = n => n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : count(n / 1e6) + ' MB'
 async function look() {
