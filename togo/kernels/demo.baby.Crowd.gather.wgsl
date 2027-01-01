@@ -11,8 +11,8 @@ override tc_local_z: u32 = 1u;
 @compute @workgroup_size(tc_local_x, tc_local_y, tc_local_z)
 fn Crowd_gather(@builtin(global_invocation_id) tc_thread: vec3<u32>) {
   var id: i32;
-  id = i32(tc_thread[0] + tc_args[0][3]);  // Crowd.java:229
+  id = i32(tc_thread[0] + tc_args[0][3]);  // Crowd.java:253
   if (!(id >= orders[9u])) {
-    outputs[u32(id)] = results[u32((orders[8u] + id))];  // Crowd.java:231
+    outputs[u32(id)] = results[u32((orders[8u] + id))];  // Crowd.java:255
   }
 }
