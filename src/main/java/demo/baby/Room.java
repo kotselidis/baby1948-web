@@ -163,7 +163,7 @@ public class Room {
     }
 
     /** All machines leave their work and become a language model. @param whom only this one can end it @param luck null: always the same story */
-    synchronized void tell(Object whom, String begin, java.util.Random luck, Consumer<String> piece, Runnable over) {
+    synchronized void tell(Object whom, String begin, java.util.Random luck, Consumer<java.util.List<Crowd.Part>> parts, Teller.Listener piece, Runnable over) {
         stop();
         boolean first = teller == null;
         if (first) {
@@ -181,6 +181,7 @@ public class Room {
         if (done == null) {
             return;
         }
+        parts.accept(teller.crowd().parts());
         tale = Thread.ofPlatform().daemon().name("story").start(() -> {
             try {
                 teller.tell(begin, luck, Teller.CONTEXT, piece);

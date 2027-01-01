@@ -24,12 +24,12 @@ fn Crowd_dress(@builtin(global_invocation_id) tc_thread: vec3<u32>) {
   var v37: i32;
   var v38: i32;
   var number_1: i32;
-  id = i32(tc_thread[0] + tc_args[0][3]);  // Crowd.java:237
+  id = i32(tc_thread[0] + tc_args[0][3]);  // Crowd.java:261
   if (!(id >= 1048576i)) {
-    at = id * 32i;  // Crowd.java:239
-    mine = id * 8i;  // Crowd.java:240
+    at = id * 32i;  // Crowd.java:263
+    mine = id * 8i;  // Crowd.java:264
     if (which[0u] != 1i) {
-      number = rest[u32((mine + 3i))];  // Crowd.java:253
+      number = rest[u32((mine + 3i))];  // Crowd.java:277
       if (number >= 2i) {
         number_1 = number;
       } else {
@@ -38,45 +38,45 @@ fn Crowd_dress(@builtin(global_invocation_id) tc_thread: vec3<u32>) {
         h_2 = h_1 ^ bitcast<i32>(bitcast<u32>(h_1) >> 16u);  // Wall.java:46
         v37 = (h_2 & 2147483647i) % 20000i;  // Wall.java:47
         v38 = v37 + 2i;  // Wall.java:47
-        rest[u32((mine + 3i))] = v38;  // Crowd.java:256
+        rest[u32((mine + 3i))] = v38;  // Crowd.java:280
         number_1 = v38;
       }
-      stores[u32(at)] = program[0u];  // Crowd.java:259
-      stores[u32((at + 1i))] = program[1u];  // Crowd.java:259
-      stores[u32((at + 2i))] = program[2u];  // Crowd.java:259
-      stores[u32((at + 3i))] = program[3u];  // Crowd.java:259
-      stores[u32((at + 4i))] = program[4u];  // Crowd.java:259
-      stores[u32((at + 5i))] = program[5u];  // Crowd.java:259
-      stores[u32((at + 6i))] = program[6u];  // Crowd.java:259
-      stores[u32((at + 7i))] = program[7u];  // Crowd.java:259
-      stores[u32((at + 8i))] = program[8u];  // Crowd.java:259
-      stores[u32((at + 9i))] = program[9u];  // Crowd.java:259
-      stores[u32((at + 10i))] = program[10u];  // Crowd.java:259
-      stores[u32((at + 11i))] = program[11u];  // Crowd.java:259
-      stores[u32((at + 12i))] = program[12u];  // Crowd.java:259
-      stores[u32((at + 13i))] = program[13u];  // Crowd.java:259
-      stores[u32((at + 14i))] = program[14u];  // Crowd.java:259
-      stores[u32((at + 15i))] = program[15u];  // Crowd.java:259
-      stores[u32((at + 16i))] = program[16u];  // Crowd.java:259
-      stores[u32((at + 17i))] = program[17u];  // Crowd.java:259
-      stores[u32((at + 18i))] = program[18u];  // Crowd.java:259
-      stores[u32((at + 19i))] = program[19u];  // Crowd.java:259
-      stores[u32((at + 20i))] = program[20u];  // Crowd.java:259
-      stores[u32((at + 21i))] = program[21u];  // Crowd.java:259
-      stores[u32((at + 22i))] = program[22u];  // Crowd.java:259
-      stores[u32((at + 23i))] = program[23u];  // Crowd.java:259
-      stores[u32((at + 24i))] = program[24u];  // Crowd.java:259
-      stores[u32((at + 25i))] = program[25u];  // Crowd.java:259
-      stores[u32((at + 26i))] = program[26u];  // Crowd.java:259
-      stores[u32((at + 27i))] = program[27u];  // Crowd.java:259
-      stores[u32((at + 28i))] = program[28u];  // Crowd.java:259
-      stores[u32((at + 29i))] = program[29u];  // Crowd.java:259
-      stores[u32((at + 30i))] = program[30u];  // Crowd.java:259
-      stores[u32((at + 31i))] = program[31u];  // Crowd.java:259
-      stores[u32((at + 19i))] = (0i - number_1);  // Crowd.java:261
-      stores[u32((at + 20i))] = (number_1 - 1i);  // Crowd.java:262
-      stores[u32((at + 22i))] = (1i - number_1);  // Crowd.java:263
-      rest[u32((mine + 2i))] = 0i;  // Crowd.java:264
+      stores[u32(at)] = program[0u];  // Crowd.java:283
+      stores[u32((at + 1i))] = program[1u];  // Crowd.java:283
+      stores[u32((at + 2i))] = program[2u];  // Crowd.java:283
+      stores[u32((at + 3i))] = program[3u];  // Crowd.java:283
+      stores[u32((at + 4i))] = program[4u];  // Crowd.java:283
+      stores[u32((at + 5i))] = program[5u];  // Crowd.java:283
+      stores[u32((at + 6i))] = program[6u];  // Crowd.java:283
+      stores[u32((at + 7i))] = program[7u];  // Crowd.java:283
+      stores[u32((at + 8i))] = program[8u];  // Crowd.java:283
+      stores[u32((at + 9i))] = program[9u];  // Crowd.java:283
+      stores[u32((at + 10i))] = program[10u];  // Crowd.java:283
+      stores[u32((at + 11i))] = program[11u];  // Crowd.java:283
+      stores[u32((at + 12i))] = program[12u];  // Crowd.java:283
+      stores[u32((at + 13i))] = program[13u];  // Crowd.java:283
+      stores[u32((at + 14i))] = program[14u];  // Crowd.java:283
+      stores[u32((at + 15i))] = program[15u];  // Crowd.java:283
+      stores[u32((at + 16i))] = program[16u];  // Crowd.java:283
+      stores[u32((at + 17i))] = program[17u];  // Crowd.java:283
+      stores[u32((at + 18i))] = program[18u];  // Crowd.java:283
+      stores[u32((at + 19i))] = program[19u];  // Crowd.java:283
+      stores[u32((at + 20i))] = program[20u];  // Crowd.java:283
+      stores[u32((at + 21i))] = program[21u];  // Crowd.java:283
+      stores[u32((at + 22i))] = program[22u];  // Crowd.java:283
+      stores[u32((at + 23i))] = program[23u];  // Crowd.java:283
+      stores[u32((at + 24i))] = program[24u];  // Crowd.java:283
+      stores[u32((at + 25i))] = program[25u];  // Crowd.java:283
+      stores[u32((at + 26i))] = program[26u];  // Crowd.java:283
+      stores[u32((at + 27i))] = program[27u];  // Crowd.java:283
+      stores[u32((at + 28i))] = program[28u];  // Crowd.java:283
+      stores[u32((at + 29i))] = program[29u];  // Crowd.java:283
+      stores[u32((at + 30i))] = program[30u];  // Crowd.java:283
+      stores[u32((at + 31i))] = program[31u];  // Crowd.java:283
+      stores[u32((at + 19i))] = (0i - number_1);  // Crowd.java:285
+      stores[u32((at + 20i))] = (number_1 - 1i);  // Crowd.java:286
+      stores[u32((at + 22i))] = (1i - number_1);  // Crowd.java:287
+      rest[u32((mine + 2i))] = 0i;  // Crowd.java:288
     } else {
       n = 0i;
       loop {
@@ -90,17 +90,17 @@ fn Crowd_dress(@builtin(global_invocation_id) tc_thread: vec3<u32>) {
               line = 57344i;
             }
           } else {
-            line = scripts[u32((at + n))];  // Crowd.java:245
+            line = scripts[u32((at + n))];  // Crowd.java:269
           }
-          stores[u32((at + n))] = line;  // Crowd.java:249
-          n = n + 1i;  // Crowd.java:242
+          stores[u32((at + n))] = line;  // Crowd.java:273
+          n = n + 1i;  // Crowd.java:266
         }
       }
-      rest[u32((mine + 2i))] = 1000i;  // Crowd.java:251
+      rest[u32((mine + 2i))] = 1000i;  // Crowd.java:275
     }
-    rest[u32(mine)] = 0i;  // Crowd.java:266
-    rest[u32((mine + 1i))] = 0i;  // Crowd.java:267
-    rest[u32((mine + 5i))] = 0i;  // Crowd.java:268
-    rest[u32((mine + 6i))] = 0i;  // Crowd.java:269
+    rest[u32(mine)] = 0i;  // Crowd.java:290
+    rest[u32((mine + 1i))] = 0i;  // Crowd.java:291
+    rest[u32((mine + 5i))] = 0i;  // Crowd.java:292
+    rest[u32((mine + 6i))] = 0i;  // Crowd.java:293
   }
 }

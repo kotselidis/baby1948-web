@@ -156,7 +156,7 @@ canvas.addEventListener('pointermove', e => {
 canvas.addEventListener('pointerleave', () => { $('spot').textContent = ''; rows[over]?.row.classList.remove('over'); over = -1 })
 
 function program(on) {
-  if (on) tale?.end()
+  if (on) endStory()
   if (programming === on) return
   programming = on
   document.body.classList.toggle('programming', on); $('program').setAttribute('aria-pressed', on)
@@ -271,7 +271,7 @@ async function say(text, where = null) {
     $('voicing').textContent = e.name === 'NotAllowedError' ? 'Your browser blocked the voice. Press Listen.' : 'This browser has no English voice of its own. You can read along.'
   } finally { clearTimeout(slow); if (mine === telling) talking = false }
 }
-$('voice').onclick = () => { const on = !pressed('voice'); $('voice').setAttribute('aria-pressed', on); put($('voice'), on ? 'Voice on' : 'Voice off'); if (on) speaker(); else air?.suspend(); if (!on) hush(); else if (tale) tale.recite(); else if (document.body.classList.contains('mirror')) mirror(true); else if (LESSON()) say(LESSON().text, $('lesson')) }
+$('voice').onclick = () => { const on = !pressed('voice'); $('voice').setAttribute('aria-pressed', on); put($('voice'), on ? 'Voice on' : 'Voice off'); if (on) speaker(); else air?.suspend(); if (!on) hush(); else if (introducing) introduce(); else if (tale) tale.recite(); else if (document.body.classList.contains('mirror')) mirror(true); else if (LESSON()) say(LESSON().text, $('lesson')) }
 
 // ---- the tutorial
 let lessons = [], at = -1, solved = false, about = ''
@@ -283,7 +283,7 @@ const start = n => { // the program and the steps that a lesson begins with
 let having = ''
 async function teach(n) {
   lessons = (await tutorial).lessons
-  if (n >= 0) tale?.end()
+  if (n >= 0) endStory()
   hush()
   if (n >= lessons.length) n = -1
   at = n; solved = false

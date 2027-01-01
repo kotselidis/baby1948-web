@@ -12,7 +12,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import java.util.function.Consumer;
 
 /** A language model with 260,000 weights that tells stories. Its multiplications and sums are done in one of three ways. */
 final class Teller {
@@ -23,7 +22,16 @@ final class Teller {
     record Table(int rows, int across, float[] exact, byte[] whole, float[] scale) {
     }
 
-    static final int CONTEXT = 512;
+    /** A word piece that could come next. @param chance in percent @param taken if it is the one that came */
+    record Guess(String text, double chance, boolean taken) {
+    }
+
+    interface Listener {
+        /** @param guesses the likeliest pieces, the best one first, and the one that came; empty if the visitor wrote it */
+        void hears(String piece, List<Guess> guesses);
+    }
+
+    static final int CONTEXT = 512, GUESSES = 3;
     final Way way;
     private final boolean checks;
     int dim, hidden, layers, heads, pairs, words, head;
@@ -75,11 +83,11 @@ final class Teller {
         if (way == Way.BABIES) {
             for (int l = 0; l < layers; l++) {
                 String layer = "Layer " + (l + 1) + " of " + layers;
-                works[l] = new Crowd.Work[] {crowd.plan(layer + " looks back", dim + 2 * kv, dim, together(tables[l][0], tables[l][1], tables[l][2]), (r, c) -> c),
-                        crowd.plan(layer + " puts together what it saw", dim, dim, tables[l][3].whole, (r, c) -> c), crowd.plan(layer + " thinks it over", 2 * hidden, dim, together(tables[l][4], tables[l][6]), (r, c) -> c), crowd.plan(layer + " sums up what it thought", dim, hidden, tables[l][5].whole, (r, c) -> c)};
-                asks[l] = new Crowd.Work[] {crowd.plan(layer + " remembers the story, and where to look", heads * CONTEXT, head, null, (r, c) -> r / CONTEXT * head + c), crowd.plan(layer + " remembers the story, and what was there", heads * head, CONTEXT, null, (r, c) -> r / head * CONTEXT + c)};
+                works[l] = new Crowd.Work[] {crowd.plan(layer + " looks for what matters in the story so far", dim + 2 * kv, dim, together(tables[l][0], tables[l][1], tables[l][2]), (r, c) -> c),
+                        crowd.plan(layer + " puts together what it found there", dim, dim, tables[l][3].whole, (r, c) -> c), crowd.plan(layer + " thinks it over", 2 * hidden, dim, together(tables[l][4], tables[l][6]), (r, c) -> c), crowd.plan(layer + " sums up what it thought", dim, hidden, tables[l][5].whole, (r, c) -> c)};
+                asks[l] = new Crowd.Work[] {crowd.plan(layer + " remembers the story, to know where to look", heads * CONTEXT, head, null, (r, c) -> r / CONTEXT * head + c), crowd.plan(layer + " remembers the story, and what it says there", heads * head, CONTEXT, null, (r, c) -> r / head * CONTEXT + c)};
             }
-            scores = crowd.plan("The last step says how likely each word piece is", words, dim, words2.whole, (r, c) -> c);
+            scores = crowd.plan("The last step says how likely each piece of a word is to come next", words, dim, words2.whole, (r, c) -> c);
         }
         var names = ByteBuffer.wrap(file("tok512.bin")).order(ByteOrder.LITTLE_ENDIAN);
         names.getInt();
@@ -359,13 +367,14 @@ final class Teller {
     }
 
     /** @param begin how the story begins, or an empty text @param luck null: always the most likely piece @param listener hears each piece */
-    void tell(String begin, Random luck, int most, Consumer<String> listener) {
+    void tell(String begin, Random luck, int most, Listener listener) {
         crowd.forget();
         var given = begin.isBlank() ? List.<Integer>of() : cut(begin.strip());
         var bytes = new ByteArrayOutputStream(); // a letter can be in more than one piece
         int word = 1;
         for (int pos = 0; pos < Math.min(most, CONTEXT); pos++) {
             float[] likely = next(word, pos);
+            var chances = likely.clone();
             int then = pos < given.size() ? given.get(pos) : luck == null ? best(likely) : pick(likely, luck);
             if (then == 1 || then == 2) {
                 break;
@@ -381,10 +390,25 @@ final class Teller {
             String letters = bytes.toString(StandardCharsets.UTF_8);
             if (!letters.endsWith("\ufffd") || bytes.size() > 3) {
                 bytes.reset();
-                listener.accept(letters);
+                listener.hears(letters, pos < given.size() ? List.of() : guesses(chances, then));
             }
             word = then;
         }
+    }
+
+    private List<Guess> guesses(float[] likely, int taken) {
+        soften(likely, 0, likely.length);
+        var all = new ArrayList<Guess>();
+        var left = likely.clone();
+        for (int n = 0; n < GUESSES; n++) {
+            int best = best(left);
+            left[best] = -1;
+            if (n == GUESSES - 1 && left[taken] >= 0) {
+                best = taken; // chance took an unlikely one
+            }
+            all.add(new Guess(new String(pieces[best], StandardCharsets.UTF_8), likely[best] * 100, best == taken));
+        }
+        return all;
     }
 
     private static int best(float[] likely) {

@@ -36,7 +36,7 @@ public class StorySocket {
         } else {
             String begin = wish.begin.substring(0, Math.min(LONGEST, wish.begin.length()));
             mine = page.id();
-            room.tell(mine, begin, wish.luck ? new Random() : null, piece -> send(page, Map.of("piece", piece)), () -> send(page, Map.of("over", true)));
+            room.tell(mine, begin, wish.luck ? new Random() : null, parts -> send(page, Map.of("parts", parts)), (piece, guesses) -> send(page, Map.of("piece", piece, "guesses", guesses)), () -> send(page, Map.of("over", true)));
         }
     }
 

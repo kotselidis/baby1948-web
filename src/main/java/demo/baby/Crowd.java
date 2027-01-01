@@ -82,6 +82,30 @@ final class Crowd {
         return programs.size();
     }
 
+    /** Machines that do one part of the model. @param from,to the first one, and the one after the last */
+    record Part(String name, int from, int to) {
+    }
+
+    /** From top to bottom, for the names on the wall. */
+    List<Part> parts() {
+        var parts = new ArrayList<Part>();
+        for (var work : works) {
+            String layer = work.name.startsWith("Layer") ? work.name.substring(0, "Layer 1".length()) : "The choice";
+            String name = work.name.contains("remembers") ? layer + ", memory" : layer;
+            int last = LEVELS - 1;
+            while (work.count[last] == 0) {
+                last--;
+            }
+            int to = work.first[last] + work.count[last];
+            if (!parts.isEmpty() && parts.getLast().name.equals(name)) {
+                parts.add(new Part(name, parts.removeLast().from, to));
+            } else {
+                parts.add(new Part(name, work.first[0], to));
+            }
+        }
+        return parts;
+    }
+
     /** The programs of all machines at the beginning, and where each gets its numbers from. */
     void write(IntArray scripts, IntArray wire) {
         for (int id = 0; id < programs.size(); id++) {
@@ -138,17 +162,17 @@ final class Crowd {
                 }
                 if (level > 0) {
                     int many = wires.get(machine)[1];
-                    return "%s. This one adds up %d numbers that other Babies have found.".formatted(work.name, many);
+                    return "%s. This Baby adds up %d numbers that other Babies have found.".formatted(work.name, many);
                 }
                 int weight = Sums.weight(store);
                 if (work.name.contains("remembers")) {
                     int piece = (work.across == Teller.CONTEXT ? n % work.across : n / work.across % Teller.CONTEXT) + 1;
-                    return "%s. This one belongs to word piece %d, and multiplies by %d.".formatted(work.name, piece, weight);
+                    return (weight == 0 ? "%s. This Baby has room for a bit of word piece %d, and multiplies by 0 until then." : "%s. This Baby remembers a bit of word piece %d: it multiplies by %d.").formatted(work.name, piece, weight);
                 }
-                return "%s. This one is a single weight of the model: it multiplies by %d.".formatted(work.name, weight);
+                return "%s. This Baby is one of the 260,000 weights, the numbers that the model has learned: it multiplies by %d.".formatted(work.name, weight);
             }
         }
-        return "This one has nothing to do. The model needs only %,d machines.".formatted(machines());
+        return "This Baby has nothing to do. The model needs only %,d of them.".formatted(machines());
     }
 
     static void load(KernelContext gpu, IntArray fresh, IntArray orders, IntArray stores) {

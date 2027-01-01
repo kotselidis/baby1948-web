@@ -132,7 +132,7 @@ function tick() {
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, wide, high, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array(data, 256))
   gl.drawArrays(gl.TRIANGLES, 0, 3)
   const view = views.shift()
-  photos(view); place(view); machine(head, view)
+  photos(view); place(view); tale?.names(view); machine(head, view)
   const now = performance.now()
   shown.push(now); ran.push([now, head[43], head[42]])
   while (shown[0] < now - 1000) shown.shift()
@@ -214,7 +214,7 @@ function grey(video) {
   for (let i = 0; i < to.length; i++) to[i] = table[to[i]]
   return to
 }
-$('webcam').onclick = () => { if (film) return stopFilm(); tale?.end(); startFilm() }
+$('webcam').onclick = () => { if (film) return stopFilm(); endStory(); startFilm() }
 
 // ---- find a program
 const NAMES = { gpu: 'GPU, TornadoVM', plain: 'One CPU core, Java' }

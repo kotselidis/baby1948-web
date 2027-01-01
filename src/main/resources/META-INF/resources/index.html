@@ -52,10 +52,17 @@
 
 <section id="tale">
   <h2 id="crowd">643,280 Babies tell a story</h2>
+  <div id="before">
+    <h3 id="plot"></h3>
+    <p id="explains"></p>
+    <button id="tells" class="main">Tell a story</button>
+  </div>
   <p id="told" aria-live="off"></p>
+  <div id="guesses"><p id="after"></p><dl id="chances"></dl></div>
   <p id="how"></p>
   <form id="begin"><input id="opening" aria-label="How the story begins" placeholder="Once upon a time, there was a robot" maxlength="200"><button class="main">Another story</button></form>
   <button id="enough">Close</button>
+  <button id="explain">How it works</button>
 </section>
 
 <section id="help">
@@ -73,6 +80,7 @@
 </section>
 
 <div id="marks" aria-hidden="true"></div>
+<div id="parts" aria-hidden="true"></div>
 
 
 <section id="hunt">
@@ -120,9 +128,9 @@
     <dt>The times</dt><dd>The time of each kernel comes from the clock of the GPU, if the browser gives it to the page. A browser does not say how busy the GPU is.</dd>
     <dt>The speed</dt><dd>1.2 thousandths of a second for an instruction, as the University of Manchester says. It changed from day to day: the famous run took 52 minutes, here it takes 42.</dd>
     <dt>Your program</dt><dd>It runs on the GPU like all the others, on the machine in the middle. The Baby had no list like this one and no names such as LDN: people switched on each bit by hand, with the buttons under the screen. The names came later.</dd>
-    <dt>The narrator</dt><dd>The tutorial and the first story were recorded with <a href="https://huggingface.co/hexgrad/Kokoro-82M" target="_blank" rel="noopener">Kokoro</a>, a speech network, in Java with <a href="https://github.com/qxoticai/qxotic" target="_blank" rel="noopener">jinfer</a>. What he says about a running program is new each time, and so are the other stories. There the browser speaks, with an English voice of this computer, and a British one if there is one. So he sounds different in these places, and on each computer. Voices that would send the text to a server are not used.</dd>
+    <dt>The narrator</dt><dd>The tutorial, the explanation of the story and the first story were recorded with <a href="https://huggingface.co/hexgrad/Kokoro-82M" target="_blank" rel="noopener">Kokoro</a>, a speech network, in Java with <a href="https://github.com/qxoticai/qxotic" target="_blank" rel="noopener">jinfer</a>. What he says about a running program is new each time, and so are the other stories. There the browser speaks, with an English voice of this computer, and a British one if there is one. So he sounds different in these places, and on each computer. Voices that would send the text to a server are not used.</dd>
     <dt>Find a program</dt><dd>Eight instructions are picked at random, with the lines 0 to 15. Line 9 stops, line 10 has a 1. A program may take 40 steps. The GPU and one core of the CPU go through the same programs in the same order, one after the other, for 10 seconds at most. The exact simulator checks each program that was found. Numbers up to about 60 are found quickly; for large ones there may be nothing.</dd>
-    <dt>The story</dt><dd>A very small language model, stories260K by Andrej Karpathy, with about 260,000 weights. It only knows short stories for children, and often they make little sense. Each weight is turned into its own program for a Baby, with 29 instructions at most, because the Baby can only subtract. Other Babies add up what those have found. What the model remembers of the story becomes programs too. Each Baby calculates exactly as in 1948, but they could not have worked together: here the GPU carries the numbers from one to the next, and that is not counted in the speed. Java does what is left: roots, exponentials, and about 5 of 100 multiplications. The weights are rounded to 8 bits.</dd>
+    <dt>The story</dt><dd>A very small language model, stories260K by Andrej Karpathy, with about 260,000 weights, the numbers that it has learned. The large ones of today have many billions. It works out how likely each of 512 pieces of words is to come next. The first story always takes the likeliest one. The others also take a less likely one now and then, by chance, so that each is new. It only knows short stories for children, and often they make little sense. Each weight is turned into its own program for a Baby, with 29 instructions at most, because the Baby can only subtract. Other Babies add up what those have found. What the model remembers of the story becomes programs too. Each Baby calculates exactly as in 1948, but they could not have worked together: here the GPU carries the numbers from one to the next, and that is not counted in the speed. Java does what is left: roots, exponentials, and about 5 of 100 multiplications. The weights are rounded to 8 bits.</dd>
     <dt>The screen</dt><dd>Real: a dot for a zero, a dash for a one, the lowest bit on the left, and the line in use is brighter. The real one shows such a square in its round glass too. Made up: the glow, that the screen is in the photo, and that from far away everything is shown brighter.</dd>
   </dl>
   <h2>Thanks to</h2>
